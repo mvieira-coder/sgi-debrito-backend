@@ -1,8 +1,11 @@
 package com.uniamerica.sgidebrito.controller;
 
-import com.uniamerica.sgidebrito.entity.Cliente;
 import com.uniamerica.sgidebrito.dto.ClienteDto;
+import com.uniamerica.sgidebrito.entity.Cliente;
 import com.uniamerica.sgidebrito.service.ClienteService;
+
+import jakarta.validation.Valid;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -12,7 +15,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/clientes")
-@CrossOrigin(origins = "http://localhost:4200")
 public class ClienteController {
 
     private final ClienteService service;
@@ -33,12 +35,13 @@ public class ClienteController {
     }
 
     @PostMapping
-    public ResponseEntity<Cliente> salvar(@RequestBody ClienteDto dados) {
+    public ResponseEntity<Cliente> salvar(@Valid @RequestBody ClienteDto dados) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.salvar(dados.toEntity()));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Cliente> atualizar(@PathVariable Long id, @RequestBody ClienteDto dados) {
+    public ResponseEntity<Cliente> atualizar(
+            @PathVariable Long id, @Valid @RequestBody ClienteDto dados) {
         return ResponseEntity.ok(service.atualizar(id, dados.toEntity()));
     }
 

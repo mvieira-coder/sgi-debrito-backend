@@ -1,3 +1,5 @@
+> HISTÓRICO: resultados anteriores à integração JWT. Não são resultados de carga desta versão. Para a integração atual, consulte ../docs/VALIDACAO.txt. O plano original foi preservado.
+
 # Teste de carga - JMeter
 
 Execucao local em 23/10/2026, com Apache JMeter 5.6.3 e Java 17.

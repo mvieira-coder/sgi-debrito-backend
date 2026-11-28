@@ -1,0 +1,14 @@
+DEPENDÊNCIAS — VERIFICAÇÃO DE 27/11/2026
+
+Versões analisadas: Angular 19.2.25 e MDB Angular 8.0.0.
+npm audit --omit=dev: quatro pacotes com alertas altos — @angular/common, @angular/compiler, @angular/core e @angular/router. Esses alertas permanecem pendentes; não se declara ausência de vulnerabilidades.
+
+Condições examinadas: a aplicação não utiliza SSR, hidratação ou HttpTransferCache. Os formatos de DatePipe são constantes. Não foram encontrados templates dinâmicos, traduções de atributos de evento, bypassSecurityTrustHtml ou innerHTML com entrada externa. Mensagens de erro dinâmicas são apresentadas como texto.
+
+Essas condições reduzem a exposição aos cenários específicos analisados, mas não substituem as correções oficiais das bibliotecas. A atualização para uma linha suportada permanece uma pendência de manutenção.
+
+Referências oficiais:
+https://angular.dev/reference/versions
+https://github.com/angular/angular/security/advisories/GHSA-48r7-hpm6-gfxm
+https://github.com/angular/angular/security/advisories/GHSA-jj27-h5hq-8x99
+https://github.com/angular/angular/security/advisories/GHSA-ff3f-86qr-9cv3

@@ -1,0 +1,24 @@
+VALIDAÇÃO — 27/11/2026
+
+AMBIENTE
+Java 17.0.17, Spring Boot 4.1.1, H2 isolado e MySQL Community 9.4.0 em instância temporária. Frontend Angular 19.2.25/MDB 8, Node 22.19.0, npm 10.9.3 e Edge headless.
+
+RESULTADOS EXECUTADOS
+- Base anterior: 49 testes, sem falhas ou erros; Maven verify aprovado.
+- Versão integrada: 95 testes em H2 e os mesmos 95 em MySQL isolado, sem falhas ou erros; verify aprovado nos dois ambientes.
+- JaCoCo: 99,58% de linhas e 99,17% de branches. Os mínimos de 90% foram mantidos.
+- JAR e build Angular de produção gerados com sucesso.
+- 14 verificações de navegador com API e MySQL reais de teste, sem erros JavaScript observados.
+- Scripts de banco novo e migração aplicados em bancos isolados. A aplicação iniciou com validação de esquema; registros anteriores e senhas já convertidas foram preservados.
+
+CENÁRIOS COBERTOS
+Login válido/inválido; conta inexistente/inativa; JWT inválido, expirado ou com assinatura incorreta; 401/403; perfis; logout e revogação; edição de usuário com e sem troca de senha; ausência de senha/hash no JSON; unicidade e validações dos cadastros; instrutor com CNH e administrativo sem CNH; inativação; caixa, pagamentos e saldo; matrícula com crédito/receita; rollback provocado por falha no crédito e no caixa; matrículas simultâneas sem perder saldo; alertas e ausência de datas; CORS, URL direta, perfil local manipulado, indisponibilidade do caixa e layout mobile.
+
+LIMITES
+Os testes usaram dados fictícios e bancos isolados. O banco original e recursos AWS não foram alterados. A versão de MySQL de cada ambiente de implantação ainda deve ser conferida. Não houve benchmark de produção, nova execução do JMeter/SonarQube ou teste de invasão completo.
+
+Os relatórios antigos são evidências históricas e não validam automaticamente esta versão. Há avisos de build das bibliotecas MDB/Sass/SweetAlert2 e pequeno excesso do orçamento de aviso de 1 MB, abaixo do limite de erro de 2 MB. O build foi concluído.
+
+Angular 19 mantém quatro pacotes com alertas de segurança conhecidos; consulte SEGURANCA-DEPENDENCIAS.txt no backend. Os gatilhos específicos ausentes na configuração não equivalem a uma correção das bibliotecas.
+
+RF005 (agendamento) não está implementado. A janela atual de vencimentos é de 30 dias, ainda sujeita à validação do demandante. Publicação individual AWS, URLs públicas e aceite do demandante não foram comprovados por estes testes locais.
