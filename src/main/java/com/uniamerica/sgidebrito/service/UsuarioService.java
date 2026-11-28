@@ -8,11 +8,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Service
 public class UsuarioService {
 
     private final UsuarioRepository repository;
+
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Autowired
     public UsuarioService(UsuarioRepository repository) {
@@ -31,13 +35,14 @@ public class UsuarioService {
 
     public Usuario salvar(Usuario dados) {
         dados.setId(null);
+        dados.setSenha(passwordEncoder.encode(dados.getSenha()));
         return repository.save(dados);
     }
 
     public Usuario atualizar(Long id, Usuario dados) {
         Usuario existente = buscarPorId(id);
         existente.setLogin(dados.getLogin());
-        existente.setSenha(dados.getSenha());
+        existente.setSenha(passwordEncoder.encode(dados.getSenha()));
         existente.setPapel(dados.getPapel());
         return repository.save(existente);
     }
