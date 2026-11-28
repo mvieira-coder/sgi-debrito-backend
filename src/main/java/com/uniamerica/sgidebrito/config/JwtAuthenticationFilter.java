@@ -1,58 +1,63 @@
 package com.uniamerica.sgidebrito.config;
 
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
-import java.io.IOException;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.lang.NonNull;
+import com.uniamerica.sgidebrito.entity.Usuario;
+import com.uniamerica.sgidebrito.repository.UsuarioRepository;
+
+import io.jsonwebtoken.*;
+
+import jakarta.servlet.*;
+import jakarta.servlet.http.*;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import java.io.IOException;
+import java.util.List;
+
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    private final JwtServiceGenerator jwt;
+    private final UsuarioRepository usuarios;
 
-    @Autowired
-    private JwtServiceGenerator jwtService;
+    public JwtAuthenticationFilter(JwtServiceGenerator jwt, UsuarioRepository usuarios) {
+        this.jwt = jwt;
+        this.usuarios = usuarios;
+    }
 
-    @Autowired
-    private UserDetailsService userDetailsService;
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return request.getServletPath().equals("/api/login");
+    }
 
     @Override
     protected void doFilterInternal(
-            @NonNull HttpServletRequest request,
-            @NonNull HttpServletResponse response,
-            @NonNull FilterChain filterChain
-    ) throws ServletException, IOException {
-        final String authHeader = request.getHeader("Authorization");
-        final String jwt;
-        final String userEmail;
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-        jwt = authHeader.substring(7);
-        userEmail = jwtService.extractUsername(jwt);
-        if (userEmail != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-            UserDetails userDetails = this.userDetailsService.loadUserByUsername(userEmail);
-            if (jwtService.isTokenValid(jwt, userDetails)) {
-                UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
-                        userDetails,
-                        null,
-                        userDetails.getAuthorities()
-                );
-                authToken.setDetails(
-                        new WebAuthenticationDetailsSource().buildDetails(request)
-                );
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+            HttpServletRequest req, HttpServletResponse res, FilterChain chain)
+            throws ServletException, IOException {
+        String header = req.getHeader("Authorization");
+        if (header != null && header.startsWith("Bearer ")) {
+            try {
+                Claims claims = jwt.ler(header.substring(7));
+                Usuario u = usuarios.findByLoginIgnoreCase(claims.getSubject()).orElse(null);
+                Number versao = claims.get("versao", Number.class);
+                if (u != null
+                        && u.isAtivo()
+                        && versao != null
+                        && versao.longValue() == u.getVersaoToken())
+                    SecurityContextHolder.getContext()
+                            .setAuthentication(
+                                    new UsernamePasswordAuthenticationToken(
+                                            u,
+                                            null,
+                                            List.of(
+                                                    new SimpleGrantedAuthority(
+                                                            u.getPapel().name()))));
+            } catch (JwtException | IllegalArgumentException erro) {
+                SecurityContextHolder.clearContext();
             }
         }
-        filterChain.doFilter(request, response);
+        chain.doFilter(req, res);
     }
 }

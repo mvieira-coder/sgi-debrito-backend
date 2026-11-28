@@ -1,25 +1,66 @@
 package com.uniamerica.sgidebrito.auth;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.uniamerica.sgidebrito.config.JwtServiceGenerator;
+import com.uniamerica.sgidebrito.entity.Usuario;
+import com.uniamerica.sgidebrito.repository.UsuarioRepository;
+import com.uniamerica.sgidebrito.service.UsuarioService;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
+
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/api/login")
-@CrossOrigin("*")
+@RequestMapping("/api")
 public class LoginController {
+    public record Login(
+            @NotBlank @Email String username, @NotBlank @Size(max = 72) String password) {}
 
-    @Autowired
-    private LoginService loginService;
+    public record Sessao(String token, Usuario usuario) {}
 
-    @PostMapping
-    public ResponseEntity<String> logar(@RequestBody Login login) {
-        String token = loginService.logar(login);
-        return new ResponseEntity<>(token, HttpStatus.OK);
+    private final UsuarioRepository usuarios;
+    private final UsuarioService service;
+    private final PasswordEncoder encoder;
+    private final JwtServiceGenerator jwt;
+
+    public LoginController(
+            UsuarioRepository usuarios,
+            UsuarioService service,
+            PasswordEncoder encoder,
+            JwtServiceGenerator jwt) {
+        this.usuarios = usuarios;
+        this.service = service;
+        this.encoder = encoder;
+        this.jwt = jwt;
+    }
+
+    @PostMapping("/login")
+    public Sessao logar(@Valid @RequestBody Login login) {
+        Usuario u =
+                usuarios.findByLoginIgnoreCase(login.username().trim())
+                        .orElseThrow(
+                                () ->
+                                        new ResponseStatusException(
+                                                HttpStatus.UNAUTHORIZED,
+                                                "E-mail ou senha incorretos"));
+        if (!u.isAtivo() || !encoder.matches(login.password(), u.getSenha()))
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "E-mail ou senha incorretos");
+        return new Sessao(jwt.generateToken(u), u);
+    }
+
+    @GetMapping("/sessao")
+    public Usuario sessao(@AuthenticationPrincipal Usuario u) {
+        return u;
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void sair(@AuthenticationPrincipal Usuario u) {
+        service.encerrarSessoes(u.getId());
     }
 }

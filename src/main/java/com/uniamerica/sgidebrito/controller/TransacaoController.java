@@ -1,9 +1,12 @@
 package com.uniamerica.sgidebrito.controller;
 
+import com.uniamerica.sgidebrito.dto.TransacaoDto;
 import com.uniamerica.sgidebrito.entity.Transacao;
 import com.uniamerica.sgidebrito.service.TransacaoService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+
+import jakarta.validation.Valid;
+
+import org.springframework.http.*;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
@@ -11,30 +14,36 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/transacoes")
-@CrossOrigin("*")
 public class TransacaoController {
+    private final TransacaoService service;
 
-    @Autowired
-    private TransacaoService transacaoService;
+    public TransacaoController(TransacaoService service) {
+        this.service = service;
+    }
 
     @PostMapping
-    public ResponseEntity<Transacao> salvar(@RequestBody Transacao transacao) {
-        return ResponseEntity.ok(transacaoService.salvar(transacao));
+    public ResponseEntity<Transacao> salvar(@Valid @RequestBody TransacaoDto dados) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.salvar(dados));
     }
 
     @GetMapping
-    public ResponseEntity<List<Transacao>> listarTodas() {
-        return ResponseEntity.ok(transacaoService.listarTodas());
+    public List<Transacao> listar() {
+        return service.listarTodas();
     }
 
     @GetMapping("/saldo")
-    public ResponseEntity<BigDecimal> consultarSaldo() {
-        return ResponseEntity.ok(transacaoService.calcularSaldo());
+    public BigDecimal saldo() {
+        return service.calcularSaldo();
+    }
+
+    @PutMapping("/{id}/pagamento")
+    public Transacao pagar(@PathVariable Long id) {
+        return service.registrarPagamento(id);
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable Long id) {
-        transacaoService.deletar(id);
-        return ResponseEntity.noContent().build();
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deletar(@PathVariable Long id) {
+        service.deletar(id);
     }
 }

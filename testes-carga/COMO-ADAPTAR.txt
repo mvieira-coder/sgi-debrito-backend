@@ -1,0 +1,5 @@
+TESTES DE CARGA DA ENTREGA ANTERIOR
+
+Os arquivos consultas.jmx, preparar-dados.ps1, resultados.jtl e dashboard foram preservados. A execução antiga usava H2 e API aberta; não repita o script antigo contra a aplicação atual ou banco real.
+Para testar esta versão, crie um ambiente descartável separado, cadastre dados pelos DTOs atuais, autentique uma conta ADMIN e acrescente um HTTP Header Manager com Authorization: Bearer <token> ao plano JMeter. As rotas /clientes, /funcionarios e /usuarios continuam disponíveis; /usuarios exige ADMIN. Use uma porta local configurada e nomes novos para não sobrescrever as evidências anteriores.
+Os testes atuais de segurança e negócio estão em src/test e foram executados em H2 e MySQL. O JMeter não foi reexecutado nesta integração; os arquivos antigos permanecem como histórico, sem alegar que passaram na versão nova.

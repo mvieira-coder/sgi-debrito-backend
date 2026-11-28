@@ -1,7 +1,11 @@
 package com.uniamerica.sgidebrito.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.uniamerica.sgidebrito.entity.Funcionario;
 import com.uniamerica.sgidebrito.repository.FuncionarioRepository;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -10,17 +14,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 import java.util.Optional;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class FuncionarioServiceTest {
-    @Mock
-    private FuncionarioRepository repository;
-    @InjectMocks
-    private FuncionarioService service;
+    @Mock private FuncionarioRepository repository;
+    @InjectMocks private FuncionarioService service;
 
     @Test
     void listarRegistrosDoRepositorio() {
@@ -48,7 +49,8 @@ class FuncionarioServiceTest {
     @Test
     void buscarInexistenteRetorna404() {
         when(repository.findById(7L)).thenReturn(Optional.empty());
-        ResponseStatusException erro = assertThrows(ResponseStatusException.class, () -> service.buscarPorId(7L));
+        ResponseStatusException erro =
+                assertThrows(ResponseStatusException.class, () -> service.buscarPorId(7L));
         assertEquals(HttpStatus.NOT_FOUND, erro.getStatusCode());
     }
 
@@ -95,7 +97,10 @@ class FuncionarioServiceTest {
     @Test
     void atualizarInexistenteNaoSalva() {
         when(repository.findById(7L)).thenReturn(Optional.empty());
-        ResponseStatusException erro = assertThrows(ResponseStatusException.class, () -> service.atualizar(7L, new Funcionario()));
+        ResponseStatusException erro =
+                assertThrows(
+                        ResponseStatusException.class,
+                        () -> service.atualizar(7L, new Funcionario()));
         assertEquals(HttpStatus.NOT_FOUND, erro.getStatusCode());
         verify(repository, never()).save(any());
     }
@@ -105,21 +110,24 @@ class FuncionarioServiceTest {
         Funcionario existente = new Funcionario();
         when(repository.findById(7L)).thenReturn(Optional.of(existente));
         service.excluir(7L);
-        verify(repository).delete(existente);
+        verify(repository).save(existente);
+        assertFalse(existente.isAtivo());
     }
 
     @Test
     void excluirInexistenteNaoRemoveDados() {
         when(repository.findById(7L)).thenReturn(Optional.empty());
-        ResponseStatusException erro = assertThrows(ResponseStatusException.class, () -> service.excluir(7L));
+        ResponseStatusException erro =
+                assertThrows(ResponseStatusException.class, () -> service.excluir(7L));
         assertEquals(HttpStatus.NOT_FOUND, erro.getStatusCode());
-        verify(repository, never()).delete(any());
+        verify(repository, never()).save(any());
     }
 
     @Test
     void propagarFalhaDePersistencia() {
         Funcionario dados = new Funcionario();
-        when(repository.save(dados)).thenThrow(new DataIntegrityViolationException("Falha simulada"));
+        when(repository.save(dados))
+                .thenThrow(new DataIntegrityViolationException("Falha simulada"));
         assertThrows(DataIntegrityViolationException.class, () -> service.salvar(dados));
         verify(repository).save(dados);
     }

@@ -1,0 +1,20 @@
+MATRIZ FINAL — INTEGRADOR
+“Validado” abaixo significa cenários locais executados, não aceite do demandante ou comprovação AWS.
+
+RF001 / ambos — Implementado e validado localmente: LoginController, JwtAuthenticationFilter/SecurityConfig, UsuarioService; frontend LoginService, interceptor e guard. Contas por e-mail, BCrypt, ADMIN/ATENDENTE, inativação e revogação. Limitação de versões Angular descrita em VALIDACAO.txt.
+RF002 / Integrador — Implementado e validado: Cliente/ClienteDto/ClienteService e telas de alunos; nascimento, categoria, CPF único, saldo e preservação de histórico. Nome técnico Cliente preservado para não renomear desnecessariamente a base.
+RF003 / Integrador — Implementado e validado: Funcionario/FuncionarioDto/FuncionarioService para instrutores e administrativos; Veiculo/VeiculoService e telas próprias. CNH obrigatória para cargo Instrutor; CPF/CNH/placa únicos; categoria, ano, disponibilidade e inativação. Cadastro administrativo anterior preservado.
+RF004 / Integrador — Implementado e validado: Transacao, TransacaoService/Controller e tela de caixa; valores/tipos, data, vencimento opcional, pagamentos, saldo realizado, vínculos e receita de matrícula protegida de exclusão isolada.
+RF005 / Integrador — FORA DO ESCOPO POR DECISÃO DA EQUIPE; NÃO IMPLEMENTADO. Nenhuma entidade, rota ou tela de agendamento criada. O saldo de aulas é creditado pela matrícula, sem consumo por agenda nesta entrega.
+RF006 / Integrador — Implementado e validado: MatriculaService.salvar, Matricula/Controller/DTO, bloqueio do Cliente e tela de matrícula. Matrícula/crédito/receita confirmam ou revertem juntos. Rollback e concorrência testados em MySQL.
+RF007 / Integrador — Implementado e validado: AlertaService/Controller e tela de alertas; aniversariantes de hoje e vencimentos; ausência de data não gera alerta; sem envio externo. Janela adotada de 30 dias, a confirmar com o grupo/demandante.
+
+MATRIZ FINAL — MENSAL
+M01 (15) — Rotas por role: implementado e validado localmente; /usuarios apenas ADMIN; módulos operacionais ADMIN/ATENDENTE. SecurityConfig + guard/rotas/menu.
+M02 (15) — Verificação de autenticação no frontend: implementado e validado; sessão conferida na API, token inválido/expirado rejeitado, 401 limpa sessão e acesso direto protegido.
+M03 (15) — JWT no backend: implementado e validado; chave externa, assinatura/expiração, ativo/versão de sessão e 401/403. Testes de token e revogação.
+M04 (15) — Telas com permissões específicas: implementado e validado; atendente sem tela/endpoint de gestão de contas; manipular perfil local não concede permissão.
+M05 (30) — Deploy individual AWS: PENDENTE. Configuração e roteiro preparados; nenhum recurso AWS criado, nenhuma EC2/link público declarado como concluído. Cada integrante deve publicar, manter sua t3.small ligada, criar duas contas de perfis distintos e produzir o PDF com a URL real.
+M06 (10) — GitHub e participação: PARCIAL/PENDENTE DE REVISÃO HUMANA. Repositórios oficiais clonados e históricos preservados; branches integracao/final-mensal-integrador criadas; main intacta. Contribuição original de Jonas registrada em commits locais: backend 9251b60 e frontend c84fcfa. Correções e complementações da integração ainda aguardam commit. Nenhum push realizado. Revisão, autoria, commits e pushes dependem das contribuições reais da equipe.
+
+Os detalhes RNF01–RNF08 e cardinalidades referenciados em outros documentos não estavam nos arquivos recebidos. Não se inventou validação desses itens. Os resultados técnicos não garantem nota nem aprovação do demandante.

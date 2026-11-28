@@ -1,0 +1,12 @@
+[Unit]
+Description=SGI Debrito
+After=network.target mysql.service
+[Service]
+User=sgi
+WorkingDirectory=/opt/sgi-debrito
+EnvironmentFile=/etc/sgi-debrito.env
+ExecStart=/usr/bin/java -Xms128m -Xmx512m -Duser.timezone=America/Sao_Paulo -jar /opt/sgi-debrito/backend.jar
+Restart=on-failure
+RestartSec=5
+[Install]
+WantedBy=multi-user.target

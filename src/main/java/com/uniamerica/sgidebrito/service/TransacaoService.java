@@ -1,9 +1,13 @@
 package com.uniamerica.sgidebrito.service;
 
-import com.uniamerica.sgidebrito.entity.Transacao;
+import com.uniamerica.sgidebrito.dto.TransacaoDto;
+import com.uniamerica.sgidebrito.entity.*;
 import com.uniamerica.sgidebrito.repository.TransacaoRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -11,41 +15,71 @@ import java.util.List;
 
 @Service
 public class TransacaoService {
+    private final TransacaoRepository repository;
+    private final ClienteService clientes;
+    private final FuncionarioService funcionarios;
 
-    @Autowired
-    private TransacaoRepository transacaoRepository;
+    public TransacaoService(
+            TransacaoRepository repository,
+            ClienteService clientes,
+            FuncionarioService funcionarios) {
+        this.repository = repository;
+        this.clientes = clientes;
+        this.funcionarios = funcionarios;
+    }
 
-    public Transacao salvar(Transacao transacao) {
-        if (transacao.getData() == null) {
-            transacao.setData(LocalDate.now());
-        }
-        if (transacao.getTipo() != null) {
-            transacao.setTipo(transacao.getTipo().toUpperCase());
-        }
-        return transacaoRepository.save(transacao);
+    @Transactional
+    public Transacao salvar(TransacaoDto dados) {
+        Transacao t = new Transacao();
+        t.setDescricao(dados.descricao().trim());
+        t.setValor(dados.valor());
+        t.setTipo(dados.tipo());
+        t.setData(dados.data() == null ? LocalDate.now() : dados.data());
+        t.setVencimento(dados.vencimento());
+        t.setPago(dados.pago());
+        if (dados.clienteId() != null) t.setCliente(clientes.buscarPorId(dados.clienteId()));
+        if (dados.funcionarioId() != null)
+            t.setFuncionario(funcionarios.buscarPorId(dados.funcionarioId()));
+        return repository.save(t);
     }
 
     public List<Transacao> listarTodas() {
-        return transacaoRepository.findAll();
+        return repository.findAll();
     }
 
+    @Transactional
+    public Transacao registrarPagamento(Long id) {
+        Transacao t = buscar(id);
+        t.setPago(true);
+        return repository.save(t);
+    }
+
+    @Transactional
     public void deletar(Long id) {
-        transacaoRepository.deleteById(id);
+        Transacao t = buscar(id);
+        if (t.getMatricula() != null)
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Receita de matrícula não pode ser excluída isoladamente");
+        repository.delete(t);
     }
 
     public BigDecimal calcularSaldo() {
-        List<Transacao> todas = transacaoRepository.findAll();
         BigDecimal saldo = BigDecimal.ZERO;
-
-        for (Transacao t : todas) {
-            if (t.getValor() != null && t.getTipo() != null) {
-                if ("ENTRADA".equalsIgnoreCase(t.getTipo())) {
-                    saldo = saldo.add(t.getValor());
-                } else if ("SAIDA".equalsIgnoreCase(t.getTipo())) {
-                    saldo = saldo.subtract(t.getValor());
-                }
-            }
-        }
+        for (Transacao t : repository.findAll())
+            if (t.isPago())
+                saldo =
+                        "ENTRADA".equals(t.getTipo())
+                                ? saldo.add(t.getValor())
+                                : saldo.subtract(t.getValor());
         return saldo;
+    }
+
+    private Transacao buscar(Long id) {
+        return repository
+                .findById(id)
+                .orElseThrow(
+                        () ->
+                                new ResponseStatusException(
+                                        HttpStatus.NOT_FOUND, "Movimentação não encontrada"));
     }
 }

@@ -1,0 +1,13 @@
+# Preencha localmente; nunca adicione o arquivo com valores reais ao Git.
+DB_URL=jdbc:mysql://127.0.0.1:3306/sgi_debrito
+DB_USER=sgi
+DB_PASSWORD=SUBSTITUA
+DB_DDL_AUTO=validate
+JWT_SECRET=GERE_UMA_CHAVE_BASE64_DE_32_BYTES
+SERVER_ADDRESS=127.0.0.1
+SERVER_PORT=8080
+CORS_ORIGINS=https://SEU_DOMINIO
+ADMIN_EMAIL=SEU_EMAIL
+ADMIN_PASSWORD=DEFINA_UMA_SENHA_FORTE
+MIGRAR_SENHAS=false
+TZ=America/Sao_Paulo

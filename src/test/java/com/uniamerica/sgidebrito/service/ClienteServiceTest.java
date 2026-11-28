@@ -1,7 +1,11 @@
 package com.uniamerica.sgidebrito.service;
 
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
 import com.uniamerica.sgidebrito.entity.Cliente;
 import com.uniamerica.sgidebrito.repository.ClienteRepository;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -10,17 +14,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+
 import java.util.List;
 import java.util.Optional;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class ClienteServiceTest {
-    @Mock
-    private ClienteRepository repository;
-    @InjectMocks
-    private ClienteService service;
+    @Mock private ClienteRepository repository;
+    @InjectMocks private ClienteService service;
 
     @Test
     void listarRegistrosDoRepositorio() {
@@ -48,7 +49,8 @@ class ClienteServiceTest {
     @Test
     void buscarInexistenteRetorna404() {
         when(repository.findById(7L)).thenReturn(Optional.empty());
-        ResponseStatusException erro = assertThrows(ResponseStatusException.class, () -> service.buscarPorId(7L));
+        ResponseStatusException erro =
+                assertThrows(ResponseStatusException.class, () -> service.buscarPorId(7L));
         assertEquals(HttpStatus.NOT_FOUND, erro.getStatusCode());
     }
 
@@ -77,7 +79,7 @@ class ClienteServiceTest {
         dados.setCpf("novo-cpf");
         dados.setTelefone("novo-telefone");
         dados.setEmail("novo-email");
-        when(repository.findById(7L)).thenReturn(Optional.of(existente));
+        when(repository.buscarParaMatricula(7L)).thenReturn(Optional.of(existente));
         when(repository.save(existente)).thenReturn(existente);
         assertSame(existente, service.atualizar(7L, dados));
         assertEquals(7L, existente.getId());
@@ -90,8 +92,10 @@ class ClienteServiceTest {
 
     @Test
     void atualizarInexistenteNaoSalva() {
-        when(repository.findById(7L)).thenReturn(Optional.empty());
-        ResponseStatusException erro = assertThrows(ResponseStatusException.class, () -> service.atualizar(7L, new Cliente()));
+        when(repository.buscarParaMatricula(7L)).thenReturn(Optional.empty());
+        ResponseStatusException erro =
+                assertThrows(
+                        ResponseStatusException.class, () -> service.atualizar(7L, new Cliente()));
         assertEquals(HttpStatus.NOT_FOUND, erro.getStatusCode());
         verify(repository, never()).save(any());
     }
@@ -99,23 +103,26 @@ class ClienteServiceTest {
     @Test
     void excluirRegistroExistente() {
         Cliente existente = new Cliente();
-        when(repository.findById(7L)).thenReturn(Optional.of(existente));
+        when(repository.buscarParaMatricula(7L)).thenReturn(Optional.of(existente));
         service.excluir(7L);
-        verify(repository).delete(existente);
+        verify(repository).save(existente);
+        assertFalse(existente.isAtivo());
     }
 
     @Test
     void excluirInexistenteNaoRemoveDados() {
-        when(repository.findById(7L)).thenReturn(Optional.empty());
-        ResponseStatusException erro = assertThrows(ResponseStatusException.class, () -> service.excluir(7L));
+        when(repository.buscarParaMatricula(7L)).thenReturn(Optional.empty());
+        ResponseStatusException erro =
+                assertThrows(ResponseStatusException.class, () -> service.excluir(7L));
         assertEquals(HttpStatus.NOT_FOUND, erro.getStatusCode());
-        verify(repository, never()).delete(any());
+        verify(repository, never()).save(any());
     }
 
     @Test
     void propagarFalhaDePersistencia() {
         Cliente dados = new Cliente();
-        when(repository.save(dados)).thenThrow(new DataIntegrityViolationException("Falha simulada"));
+        when(repository.save(dados))
+                .thenThrow(new DataIntegrityViolationException("Falha simulada"));
         assertThrows(DataIntegrityViolationException.class, () -> service.salvar(dados));
         verify(repository).save(dados);
     }
